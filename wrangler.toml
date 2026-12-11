@@ -1,0 +1,15 @@
+name = "edgenav"
+compatibility_date = "2026-05-01"
+pages_build_output_dir = "public"
+
+[vars]
+ADMIN_USERNAME = "admin"
+ENABLE_PUBLIC_SUBMISSION = "true"
+
+# 可选方案 1（推荐）：绑定 Cloudflare D1 数据库，取消下方注释并填入你的 database_id
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "edgenav-db"
+# database_id = "YOUR_D1_DATABASE_ID"
+
+# 可选方案 2：接入外部 DO SQLite Hub（在 Pages Secrets 中配置 DOSQLITE_BASE_URL / DOSQLITE_DB_ID / DOSQLITE_TOKEN）

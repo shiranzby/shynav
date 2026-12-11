@@ -1,0 +1,12 @@
+{
+  "name": "edgenav",
+  "version": "2.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "EdgeNav — LiquidGlass open-source modular browser homepage & bookmark hub on Cloudflare Pages + D1 / DO SQLite (0 KV)",
+  "scripts": {
+    "dev": "npx wrangler pages dev public --compatibility-date=2026-05-01 --port=8788",
+    "test": "node tests/verify.mjs",
+    "deploy:pages": "npx wrangler pages deploy public --project-name=edgenav"
+  }
+}

@@ -1,0 +1,14 @@
+name = "edgenav"
+compatibility_date = "2026-05-01"
+pages_build_output_dir = "public"
+
+[vars]
+ADMIN_USERNAME = "admin"
+ENABLE_PUBLIC_SUBMISSION = "true"
+
+# 推荐存储方案：Cloudflare D1（0 KV 占用）
+# 运行 `npx wrangler d1 create edgenav-db` 获取 database_id 后填入下方：
+[[d1_databases]]
+binding = "DB"
+database_name = "edgenav-db"
+database_id = "YOUR_D1_DATABASE_ID"

@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="liquid" data-mode="dark" data-theme="dark" data-wallpaper="aurora-glass">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EdgeNav · 个人主页与项目导航</title>
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='52%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='2'/%3E%3Cpath d='M32 13L38.2 25.8L51 32L38.2 38.2L32 51L25.8 38.2L13 32L25.8 25.8Z' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='32' r='4.2' fill='%232563eb'/%3E%3C/svg%3E">
+  <!-- First-paint anti-flash theme & glass variables bootstrap -->
+  <script>
+    (() => {
+      try {
+        const mode = localStorage.getItem("edgenav_mode");
+        const skin = localStorage.getItem("edgenav_skin") || "liquid";
+        const wp = localStorage.getItem("edgenav_wallpaper") || "aurora-glass";
+        const resolvedMode = mode === "light" || mode === "dark" ? mode : "dark";
+        const root = document.documentElement;
+        root.dataset.mode = resolvedMode;
+        root.dataset.theme = resolvedMode;
+        root.dataset.skin = skin;
+        root.dataset.wallpaper = wp;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script defer src="./assets/theme-button.js"></script>
+</head>
+<body>
+  <!-- Layered atmospheric wallpaper + liquid glass lighting stage -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-mesh"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="bg-image" id="bg-image"></div>
+    <div class="bg-dim" id="bg-dim"></div>
+  </div>
+
+  <!-- Minimal floating corner trigger when topbar is hidden -->
+  <div class="floating-corner" id="floating-corner" hidden>
+    <button type="button" class="glass-icon-btn" id="btn-float-settings" title="打开设置 (Alt+S)" aria-label="打开设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- LiquidGlass Left Sidebar Navigation (active when layoutMode === 'sidebar') -->
+  <div class="side-nav-mask" id="side-nav-mask"></div>
+  <aside class="side-nav glass-panel" id="side-nav" aria-label="侧边栏分类导航" hidden>
+    <div class="side-nav-head">
+      <div class="side-brand" id="side-brand" title="点击重置筛选">
+        <div class="brand-logo" id="side-brand-logo"></div>
+        <div class="side-brand-meta">
+          <span class="brand-name" id="side-brand-name">EdgeNav</span>
+          <span class="brand-sub" id="side-brand-sub">个人主页与项目导航</span>
+        </div>
+      </div>
+      <button type="button" class="pill-btn icon-only side-collapse-btn" id="btn-sidebar-collapse" title="折叠 / 展开侧边栏" aria-label="折叠侧边栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <nav class="side-nav-list" id="side-nav-list"></nav>
+    <div class="side-nav-foot">
+      <button type="button" class="side-foot-btn" id="btn-side-graph" title="关系图谱">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>关系图谱</span>
+      </button>
+      <button type="button" class="side-foot-btn" id="btn-side-settings" title="设置中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>主页设置</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Glass Topbar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="pill-btn icon-only glass-pill mobile-sidebar-btn" id="btn-mobile-sidebar" title="打开侧边栏导航" aria-label="打开侧边栏导航" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="brand-chip glass-pill" id="brand-chip" title="点击重置筛选 · 右键可快速自定义">
+        <div class="brand-logo" id="brand-logo"></div>
+        <div class="brand-meta">
+          <span class="brand-name" id="brand-name">EdgeNav</span>
+          <span class="brand-sub" id="brand-sub">个人开发项目与液态玻璃主页</span>
+        </div>
+        <span class="brand-count mono" id="total-count" title="当前入口总数">0</span>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="topbar-actions glass-pill" id="topbar-actions">
+        <div class="topbar-actions-drawer" id="topbar-actions-drawer">
+          <div class="topbar-actions-inner">
+            <button type="button" class="pill-btn" id="btn-add-item" title="添加新书签或开发项目" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>添加</span>
+            </button>
+            <button type="button" class="pill-btn" id="btn-edit-mode" title="进入管理态：拖拽排序、编辑、钉选 Dock" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              <span id="edit-mode-label">管理</span>
+            </button>
+            <button type="button" class="pill-btn" id="btn-submit-bookmark" title="向管理员投稿推荐书签">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>投稿</span>
+            </button>
+            <button type="button" class="pill-btn" id="btn-open-graph" title="关系图谱：可视化分类与书签网络">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>图谱</span>
+            </button>
+            <button type="button" class="pill-btn" id="btn-view-style" title="切换卡片 / 紧凑图标视图">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span id="view-style-label">卡片</span>
+            </button>
+            <div class="pill-divider"></div>
+            <div class="theme-toggle-slot" title="切换日夜主题">
+              <theme-button id="theme-toggle" size="1.08" aria-label="切换日夜主题"></theme-button>
+            </div>
+            <button type="button" class="pill-btn auth-pill" id="btn-auth" title="管理员云同步状态">
+              <span class="auth-dot" id="auth-dot"></span>
+              <span id="auth-label">未登录</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="pill-btn icon-only actions-collapse-btn" id="btn-toggle-actions" title="收起 / 向左展开工具栏" aria-label="收起或展开工具栏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button type="button" class="pill-btn icon-only" id="btn-settings" title="设置 (Alt+S)" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Browser Homepage Stage -->
+  <main class="stage" id="stage">
+    <!-- Reorderable Focal Stack: Clock / Search / Dock -->
+    <div class="focal-stack" id="focal-stack" data-order="clock-search-dock">
+      <!-- Hero: Clock & Greeting (Modular, toggleable in Settings) -->
+      <section class="hero-section" id="hero-section">
+        <div class="clock-time mono" id="clock-time">00:00</div>
+        <div class="clock-meta" id="clock-meta">
+          <span id="clock-date"></span>
+          <span class="meta-dot" id="greeting-dot">·</span>
+          <span id="clock-greeting"></span>
+        </div>
+      </section>
+
+      <!-- LiquidGlass Search Bar (Modular, toggleable in Settings) -->
+      <section class="search-section" id="search-section">
+        <div class="search-shell glass-panel" id="search-shell">
+          <div class="engine-select-wrap">
+            <select id="search-engine-select" aria-label="搜索引擎"></select>
+          </div>
+          <div class="search-input-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+            <input id="search-input" type="text" placeholder="搜索书签、项目名称或域名…" autocomplete="off" spellcheck="false">
+            <button type="button" class="search-clear" id="search-clear" hidden aria-label="清空搜索">×</button>
+            <kbd class="search-kbd" id="search-kbd">/</kbd>
+          </div>
+          <button type="button" class="search-go" id="search-go" title="执行搜索或直达首项">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="search-hint-row" id="search-hint-row">
+          <span id="search-status-text">支持即时筛选站内项目与全网搜索</span>
+          <span class="search-shortcuts"><kbd>/</kbd> 聚焦 · <kbd>Enter</kbd> 直达 · <kbd>Esc</kbd> 清空</span>
+        </div>
+      </section>
+
+      <!-- Pinned / Recent Quick Dock (Modular, toggleable & switchable in Settings) -->
+      <section class="dock-section" id="dock-section">
+        <div class="dock-shell glass-panel" id="dock-shell">
+          <div class="dock-switcher" id="dock-switcher" role="tablist" aria-label="快捷栏模式">
+            <button type="button" class="dock-sw-btn active" data-dock-mode="pinned">常用</button>
+            <button type="button" class="dock-sw-btn" data-dock-mode="recent">最近</button>
+          </div>
+          <div class="dock-bar" id="dock-bar" aria-label="快捷栏"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Collapsed Drawer Reveal Pill (when bookmarksMode === 'collapsed') -->
+    <div class="drawer-reveal-wrap" id="drawer-reveal-wrap" hidden>
+      <button type="button" class="drawer-reveal-btn glass-pill" id="btn-toggle-drawer">
+        <span id="drawer-reveal-label">展开全部书签与开发项目</span>
+        <svg class="drawer-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+
+    <!-- Edit Mode Banner -->
+    <div class="edit-banner glass-panel" id="edit-banner" hidden>
+      <div class="edit-banner-left">
+        <span class="edit-badge">管理模式</span>
+        <span class="edit-tip">可拖拽卡片排序、点击图钉钉选高频 Dock、点击铅笔编辑。修改后将自动同步云端。</span>
+      </div>
+      <div class="edit-banner-actions">
+        <button type="button" class="btn-soft" id="btn-banner-add">＋ 新增书签</button>
+        <button type="button" class="btn-soft" id="btn-banner-group">＋ 新增分组</button>
+        <button type="button" class="btn-primary" id="btn-banner-done">完成管理</button>
+      </div>
+    </div>
+
+    <!-- Full Bookmarks & Projects Matrix -->
+    <section class="bookmarks-section" id="bookmarks-section">
+      <div class="group-tabs-bar" id="group-tabs-bar">
+        <div class="group-tabs-rail glass-pill" id="group-tabs-rail">
+          <div class="tab-slider" id="group-tab-slider"></div>
+          <div class="group-tabs-list" id="group-tabs-list"></div>
+        </div>
+        <div class="sync-chip glass-pill" id="sync-chip" title="数据来源与同步状态">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">本地秒开</span>
+        </div>
+      </div>
+      <div class="sub-tabs-bar" id="sub-tabs-bar" hidden></div>
+
+      <div class="groups-host" id="groups-host"></div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="site-footer" id="site-footer">
+    <span id="footer-brand">EdgeNav</span>
+    <span id="footer-sep">·</span>
+    <span id="footer-text">Cloudflare Pages + D1 / DO SQLite (0 KV)</span>
+  </footer>
+
+  <!-- ==================== MODAL 1: ADD / EDIT BOOKMARK ==================== -->
+  <div class="modal-mask" id="modal-item" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
+    <div class="modal-card glass-modal">
+      <div class="modal-head">
+        <h3 id="modal-item-title">添加书签 / 开发项目</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-item" aria-label="关闭">×</button>
+      </div>
+      <form class="modal-body" id="form-item">
+        <input type="hidden" id="item-id">
+        <input type="hidden" id="item-orig-group">
+
+        <div class="item-preview-row">
+          <div class="item-preview-ico" id="item-preview-ico">S</div>
+          <div class="item-preview-info">
+            <div class="item-preview-name" id="item-preview-name">新入口预览</div>
+            <div class="item-preview-url mono" id="item-preview-url">https://example.com</div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>网址 URL *</span>
+            <input type="text" id="item-url" placeholder="https://example.com" required>
+          </label>
+          <label class="field">
+            <span>显示名称</span>
+            <input type="text" id="item-name" placeholder="留空自动取域名">
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <span>所属分组</span>
+            <select id="item-group"></select>
+          </div>
+          <label class="field">
+            <span>环境 / 分类标签</span>
+            <input type="text" id="item-tag" placeholder="如 Prod / AI / Ops / Dev">
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>自定义图标 URL（留空优先用站点默认 Logo）</span>
+            <div class="inline-input-row">
+              <input type="text" id="item-icon" placeholder="留空自动解析站点原生 Logo / 支持 https:// 或 data:image/">
+              <button type="button" class="btn-soft btn-sm" id="btn-item-icon-reset" title="清除自定义，恢复站点默认 Logo">默认</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>GitHub / 仓库地址（选填）</span>
+            <input type="text" id="item-repo" placeholder="https://github.com/...">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>一句话描述（选填）</span>
+          <input type="text" id="item-desc" placeholder="简述项目用途，支持关键词检索">
+        </label>
+
+        <label class="switch-row">
+          <span>钉选到首屏高频 Dock 栏</span>
+          <input type="checkbox" class="toggle-input" id="item-pinned">
+          <span class="toggle-track"></span>
+        </label>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-danger" id="btn-item-delete" hidden>删除入口</button>
+          <div class="foot-spacer"></div>
+          <button type="button" class="btn-soft" data-close-modal="modal-item">取消</button>
+          <button type="submit" class="btn-primary" id="btn-item-save">保存书签</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADMIN LOGIN ==================== -->
+  <div class="modal-mask" id="modal-login" role="dialog" aria-modal="true" aria-labelledby="modal-login-title">
+    <div class="modal-card glass-modal modal-sm">
+      <div class="modal-head">
+        <h3 id="modal-login-title">管理员云同步登录</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-login" aria-label="关闭">×</button>
+      </div>
+      <form class="modal-body" id="form-login">
+        <p class="modal-desc">登录后可将书签、布局模块与液态玻璃外观实时同步至云端数据库（Cloudflare D1 / DO SQLite，多端共享）。</p>
+        <label class="field">
+          <span>管理员账号</span>
+          <input type="text" id="login-username" value="admin" autocomplete="username">
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input type="password" id="login-password" placeholder="请输入管理员密码" autocomplete="current-password" required>
+        </label>
+        <label class="switch-row">
+          <span>保持持久登录（自动续期，免重复登录）</span>
+          <input type="checkbox" class="toggle-input" id="login-remember" checked>
+          <span class="toggle-track"></span>
+        </label>
+        <div class="form-err" id="login-err"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn-soft" data-close-modal="modal-login">取消</button>
+          <button type="submit" class="btn-primary" id="btn-login-submit">登录并解锁编辑</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: MODULAR + LIQUIDGLASS SETTINGS CENTER ==================== -->
+  <div class="modal-mask" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-card glass-modal modal-lg">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <h3 id="modal-settings-title">设置</h3>
+          <span class="modal-head-sub" id="settings-sync-hint">实时预览 · 管理员登录后一键同步云端</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-settings" aria-label="关闭">×</button>
+      </div>
+
+      <!-- Horizontal Spring Segmented Settings Nav -->
+      <div class="settings-nav-wrap">
+        <div class="settings-nav" id="settings-nav">
+          <div class="seg-slider" id="settings-nav-slider"></div>
+          <button type="button" class="seg-btn active" data-stab="modules">主页模块</button>
+          <button type="button" class="seg-btn" data-stab="glass">玻璃与壁纸</button>
+          <button type="button" class="seg-btn" data-stab="brand">品牌与分组</button>
+          <button type="button" class="seg-btn" data-stab="pending" id="stab-btn-pending" hidden>待审核</button>
+          <button type="button" class="seg-btn" data-stab="cloud">云同步与安全</button>
+          <button type="button" class="seg-btn" data-stab="data">数据备份</button>
+        </div>
+      </div>
+
+      <div class="modal-body settings-body">
+        <!-- TAB 1: MODULES (Granular module toggles & layout customization) -->
+        <div class="stab-pane active" data-pane="modules">
+          <div class="setting-block">
+            <div class="block-title">页面导航形态（支持经典主页与侧边栏导航切换）</div>
+            <div class="seg-choice seg-choice-2" id="seg-layout-mode">
+              <button type="button" data-val="topbar">经典居中主页（横向分组胶囊）</button>
+              <button type="button" data-val="sidebar">侧边栏导航工作台（可折叠左侧栏）</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">书签与开发项目库展示模式</div>
+            <div class="seg-choice" id="seg-bookmarks-mode">
+              <button type="button" data-val="expanded">始终展开（完整主页）</button>
+              <button type="button" data-val="collapsed">默认折叠（极简首屏）</button>
+              <button type="button" data-val="hidden">完全隐藏（纯享起始页）</button>
+            </div>
+            <p class="block-hint">选择「默认折叠」时，打开新标签页只显示时钟、搜索框和快捷栏，底部点击胶囊随时展开全量项目。</p>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">顶部与首屏模块自由开关</div>
+            <div class="toggle-grid">
+              <label class="switch-row"><span>顶部工具栏总开关</span><input type="checkbox" class="toggle-input" data-mod="showTopbar"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>左上角品牌 Logo 胶囊</span><input type="checkbox" class="toggle-input" data-mod="showBrandChip"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>品牌胶囊入口总数徽章</span><input type="checkbox" class="toggle-input" data-mod="showBrandCount"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>右上角工具栏默认收起</span><input type="checkbox" class="toggle-input" data-mod="topbarActionsCollapsed"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>居中大时钟</span><input type="checkbox" class="toggle-input" data-mod="showClock"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>24 小时制</span><input type="checkbox" class="toggle-input" data-mod="clock24h"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>时钟显示秒数</span><input type="checkbox" class="toggle-input" data-mod="showSeconds"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>日期与星期</span><input type="checkbox" class="toggle-input" data-mod="showDate"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>问候语 / 自定义副文本</span><input type="checkbox" class="toggle-input" data-mod="showGreeting"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>液态玻璃搜索框</span><input type="checkbox" class="toggle-input" data-mod="showSearch"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>搜索栏下方快捷键提示</span><input type="checkbox" class="toggle-input" data-mod="showSearchHint"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>快捷栏 Dock（常用/最近）</span><input type="checkbox" class="toggle-input" data-mod="showDock"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>快捷栏内嵌「常用/最近」切换</span><input type="checkbox" class="toggle-input" data-mod="showDockSwitcher"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>居中分组栏目条</span><input type="checkbox" class="toggle-input" data-mod="showGroupTabs"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>显示云端同步状态角标</span><input type="checkbox" class="toggle-input" data-mod="showSyncChip"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>显示底部页脚</span><input type="checkbox" class="toggle-input" data-mod="showFooter"><span class="toggle-track"></span></label>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">时钟、搜索框与常用/最近栏位置关系自定义</div>
+            <div class="field" style="margin-bottom:12px">
+              <span>首屏核心模块上下排列顺序</span>
+              <select id="set-hero-order">
+                <option value="clock-search-dock">时钟 → 搜索框 → 常用/最近栏（默认）</option>
+                <option value="search-clock-dock">搜索框 → 时钟 → 常用/最近栏</option>
+                <option value="clock-dock-search">时钟 → 常用/最近栏 → 搜索框</option>
+                <option value="dock-clock-search">常用/最近栏 → 时钟 → 搜索框</option>
+              </select>
+            </div>
+            <div class="slider-grid" style="margin-bottom:12px">
+              <label class="slider-item">
+                <div class="slider-head"><span>主体整体上下偏移（负值上移至顶栏居中）</span><b class="mono" id="val-heroOffsetY">0px</b></div>
+                <input type="range" min="-48" max="80" step="2" data-mod-range="heroOffsetY">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>大时钟字号缩放</span><b class="mono" id="val-clockScale">100%</b></div>
+                <input type="range" min="70" max="135" step="5" data-mod-range="clockScale">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>首屏第一与第二模块间距</span><b class="mono" id="val-searchGap">22px</b></div>
+                <input type="range" min="4" max="64" step="2" data-mod-range="searchGap">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>首屏第二与第三模块间距</span><b class="mono" id="val-dockGap">24px</b></div>
+                <input type="range" min="4" max="64" step="2" data-mod-range="dockGap">
+              </label>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <span>快捷栏 Dock 默认内容</span>
+                <select id="set-dock-mode">
+                  <option value="pinned">常用（自行设定置顶）</option>
+                  <option value="recent">最近（自动记录最近访问）</option>
+                  <option value="both">常用 + 最近混合展示</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>日期展示格式</span>
+                <select id="set-date-format">
+                  <option value="cn">中文长日期（12 月 11 日 星期五）</option>
+                  <option value="iso">标准日期（2026-12-11）</option>
+                  <option value="short">极简短日期（12/11 周五）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-grid" style="margin-top:10px">
+              <label class="field">
+                <span>自定义问候语 / 信息（留空按时段自动问候，支持 {count}）</span>
+                <input type="text" id="set-custom-greeting" placeholder="例如：保持专注 · 已收录 {count} 个常用入口">
+              </label>
+              <label class="field">
+                <span>自定义底部页脚文案（选填）</span>
+                <input type="text" id="set-custom-footer" placeholder="留空显示默认页脚信息">
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">书签卡片显示偏好</div>
+            <div class="field-grid">
+              <div class="field">
+                <span>卡片样式</span>
+                <select id="set-card-style">
+                  <option value="card">标准玻璃卡片（图标 + 名称 + 信息）</option>
+                  <option value="compact">极简紧凑图标模式</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>网格密度</span>
+                <select id="set-grid-density">
+                  <option value="compact">紧凑（每行更多）</option>
+                  <option value="comfortable">适中（默认推荐）</option>
+                  <option value="spacious">宽松（大气留白）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-grid" style="margin-top:10px">
+              <div class="field">
+                <span>栏目切换 / 卡片入场动画</span>
+                <select id="set-card-animation">
+                  <option value="radial">径向扩散（默认推荐）</option>
+                  <option value="slideUp">向上滑入</option>
+                  <option value="fadeIn">柔和渐显</option>
+                  <option value="slideLeft">左侧滑入</option>
+                  <option value="slideRight">右侧滑入</option>
+                  <option value="convergeIn">向心聚拢</option>
+                  <option value="flipIn">3D 翻转</option>
+                  <option value="random">每次随机</option>
+                  <option value="none">关闭入场动画</option>
+                </select>
+              </div>
+              <label class="switch-row" style="align-self:end"><span>允许访客投稿书签</span><input type="checkbox" class="toggle-input" data-mod="allowPublicSubmission"><span class="toggle-track"></span></label>
+            </div>
+            <div class="toggle-grid" style="margin-top:10px">
+              <label class="switch-row"><span>显示域名</span><input type="checkbox" class="toggle-input" data-mod="showDomain"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>显示项目简述</span><input type="checkbox" class="toggle-input" data-mod="showDesc"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>显示环境徽章</span><input type="checkbox" class="toggle-input" data-mod="showTags"><span class="toggle-track"></span></label>
+              <label class="switch-row"><span>新标签页打开链接</span><input type="checkbox" class="toggle-input" data-mod="openInNewTab"><span class="toggle-track"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LIQUIDGLASS & WALLPAPER -->
+        <div class="stab-pane" data-pane="glass">
+          <div class="setting-block">
+            <div class="block-title">结构级 UI 视觉风格（与日夜主题正交切换）</div>
+            <div class="skin-grid" id="skin-grid"></div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">氛围壁纸预设</div>
+            <div class="wallpaper-grid" id="wallpaper-grid"></div>
+            <div class="field" style="margin-top:12px">
+              <span>自定义高清壁纸图片 URL（填写后自动启用）</span>
+              <div class="inline-input-row">
+                <input type="text" id="set-custom-wp" placeholder="https://... (支持图床/Bing/Unsplash 直链)">
+                <button type="button" class="btn-soft" id="btn-clear-wp">清除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">LiquidGlass 玻璃与阴影精调</div>
+            <div class="slider-grid">
+              <label class="slider-item">
+                <div class="slider-head"><span>毛玻璃模糊度</span><b class="mono" id="val-glassBlur">22px</b></div>
+                <input type="range" min="0" max="40" step="1" data-range="glassBlur">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>玻璃色彩饱和度</span><b class="mono" id="val-glassSat">175%</b></div>
+                <input type="range" min="100" max="220" step="5" data-range="glassSat">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>卡片表面不透明度</span><b class="mono" id="val-cardOpacity">56%</b></div>
+                <input type="range" min="12" max="96" step="2" data-range="cardOpacity">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>卡片圆角大小</span><b class="mono" id="val-cardRadius">18px</b></div>
+                <input type="range" min="8" max="28" step="1" data-range="cardRadius">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>背景壁纸模糊度</span><b class="mono" id="val-wallpaperBlur">0px</b></div>
+                <input type="range" min="0" max="30" step="1" data-range="wallpaperBlur">
+              </label>
+              <label class="slider-item">
+                <div class="slider-head"><span>背景暗角压暗蒙层</span><b class="mono" id="val-wallpaperDim">22%</b></div>
+                <input type="range" min="0" max="75" step="1" data-range="wallpaperDim">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BRAND & GROUPS -->
+        <div class="stab-pane" data-pane="brand">
+          <div class="setting-block">
+            <div class="block-title">站点品牌与自定义 Logo（实时同步标题与 Favicon）</div>
+            <div class="field-grid">
+              <label class="field">
+                <span>站点品牌名称</span>
+                <input type="text" id="set-brand-name" placeholder="EdgeNav">
+              </label>
+              <label class="field">
+                <span>副标题 / Slogan</span>
+                <input type="text" id="set-brand-sub" placeholder="个人开发项目与液态玻璃主页">
+              </label>
+            </div>
+            <div class="field-grid" style="margin-top:10px">
+              <div class="field">
+                <span>Logo 类型</span>
+                <select id="set-logo-type">
+                  <option value="icon">默认矢量 Logo（EdgeNav 指南星）</option>
+                  <option value="monogram">字母徽章（自动渐变）</option>
+                  <option value="image">自定义图片 URL</option>
+                </select>
+              </div>
+              <label class="field">
+                <span>徽章字母 / 强调色</span>
+                <div class="inline-input-row">
+                  <input type="text" id="set-logo-text" maxlength="4" style="max-width:90px" placeholder="S">
+                  <input type="color" id="set-brand-accent" class="color-picker" value="#3b82f6">
+                </div>
+              </label>
+            </div>
+            <label class="field" id="field-logo-url" style="margin-top:10px">
+              <span>自定义 Logo 图片 URL</span>
+              <input type="text" id="set-logo-url" placeholder="https://...">
+            </label>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-head-row">
+              <div class="block-title">分类分组管理（支持独立隐藏 / 排序 / 重命名）</div>
+              <button type="button" class="btn-soft btn-sm" id="btn-settings-add-group">＋ 新建分组</button>
+            </div>
+            <div class="group-manage-list" id="group-manage-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3.5: PENDING SUBMISSIONS (ADMIN ONLY) -->
+        <div class="stab-pane" data-pane="pending">
+          <div class="setting-block">
+            <div class="block-head-row">
+              <div class="block-title">访客投稿审核队列（0 KV · 按需加载）</div>
+              <button type="button" class="btn-soft btn-sm" id="btn-refresh-pending">刷新队列</button>
+            </div>
+            <p class="block-hint">访客提交的书签会先进入此队列，审核通过后将自动写入目标分组并刷新边缘缓存。</p>
+            <div class="pending-list" id="pending-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: CLOUD SYNC & AUTH -->
+        <div class="stab-pane" data-pane="cloud">
+          <div class="setting-block">
+            <div class="block-title">边缘数据库同步状态（Cloudflare D1 / DO SQLite · 0 KV）</div>
+            <div class="cloud-status-grid">
+              <div class="stat-pill"><span class="stat-k">存储引擎</span><b class="mono">D1 / DO SQLite</b></div>
+              <div class="stat-pill"><span class="stat-k">KV 占用</span><b class="mono ok-txt">0 读 / 0 写</b></div>
+              <div class="stat-pill"><span class="stat-k">本次数据来源</span><b class="mono" id="stat-source">-</b></div>
+              <div class="stat-pill"><span class="stat-k">最后同步</span><b class="mono" id="stat-rev">-</b></div>
+            </div>
+            <div class="cloud-actions-row">
+              <button type="button" class="btn-soft" id="btn-force-pull">从云端拉取最新</button>
+              <button type="button" class="btn-primary" id="btn-force-push">立即推送当前配置到云端</button>
+              <button type="button" class="btn-soft" id="btn-check-meta">查询库体积与表数</button>
+            </div>
+            <div class="meta-output mono" id="db-meta-output" hidden></div>
+          </div>
+
+          <div class="setting-block" id="auth-account-block">
+            <div class="block-title">管理员鉴权与会话安全</div>
+            <div class="auth-summary-row" id="auth-summary-row">
+              <span id="auth-status-desc">当前未登录（访客只读模式）</span>
+              <div class="auth-summary-btns">
+                <button type="button" class="btn-primary btn-sm" id="btn-settings-login">立即登录</button>
+                <button type="button" class="btn-soft btn-sm" id="btn-settings-logout" hidden>退出登录</button>
+                <button type="button" class="btn-soft btn-sm" id="btn-revoke-others" hidden>注销其他设备</button>
+              </div>
+            </div>
+
+            <form class="password-form" id="form-password" hidden>
+              <div class="field-grid">
+                <label class="field">
+                  <span>管理员账号</span>
+                  <input type="text" id="sec-username">
+                </label>
+                <label class="field">
+                  <span>免登录天数</span>
+                  <input type="number" id="sec-days" min="1" max="365" value="30">
+                </label>
+              </div>
+              <div class="field-grid">
+                <label class="field">
+                  <span>当前密码 *</span>
+                  <input type="password" id="sec-cur-pass" required placeholder="校验当前密码">
+                </label>
+                <label class="field">
+                  <span>新密码（不修改可留空）</span>
+                  <input type="password" id="sec-new-pass" placeholder="至少 6 位字符">
+                </label>
+              </div>
+              <div class="form-err" id="sec-err"></div>
+              <button type="submit" class="btn-primary btn-sm">更新账号与安全策略</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 5: DATA EXPORT / IMPORT -->
+        <div class="stab-pane" data-pane="data">
+          <div class="setting-block">
+            <div class="block-title">脱敏配置导出与书签清单</div>
+            <p class="block-hint">导出文件严格不含任何密码或数据库 Token，支持 Windows Excel 直接打开中文 CSV 无乱码。</p>
+            <div class="cloud-actions-row">
+              <button type="button" class="btn-soft" id="btn-export-json">导出 JSON 完整备份</button>
+              <button type="button" class="btn-soft" id="btn-export-csv">导出 CSV 书签表 (UTF-8 BOM)</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-title">导入书签（支持 EdgeNav JSON / Chrome & Edge 浏览器 HTML 书签）</div>
+            <div class="cloud-actions-row">
+              <label class="btn-primary file-label">
+                导入 JSON / 浏览器 HTML 书签
+                <input type="file" id="input-import-file" accept=".json,.html,.htm" hidden>
+              </label>
+              <button type="button" class="btn-danger" id="btn-reset-defaults">恢复默认外观与基线书签</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-head-row">
+              <div class="block-title">WebDAV 云端备份与还原（默认支持坚果云）</div>
+              <span class="foot-note" id="webdav-last-backup">尚未备份</span>
+            </div>
+            <p class="block-hint">服务端直连代理无跨域限制，默认预置坚果云地址（请在坚果云「安全选项 → 第三方应用管理」生成应用密码）。</p>
+            <div class="field-grid" style="margin-top:10px">
+              <div class="field">
+                <span>服务预设</span>
+                <select id="webdav-provider">
+                  <option value="jianguoyun">坚果云（默认推荐）</option>
+                  <option value="custom">自定义 WebDAV（Nextcloud / Alist / OpenList）</option>
+                </select>
+              </div>
+              <label class="field">
+                <span>备份子目录</span>
+                <input type="text" id="webdav-dir" placeholder="edgenav" value="edgenav">
+              </label>
+            </div>
+            <label class="field" style="margin-top:10px">
+              <span>WebDAV 服务器地址</span>
+              <input type="text" id="webdav-url" placeholder="https://dav.jianguoyun.com/dav/" value="https://dav.jianguoyun.com/dav/">
+            </label>
+            <div class="field-grid" style="margin-top:10px">
+              <label class="field">
+                <span>账号 / 邮箱</span>
+                <input type="text" id="webdav-username" placeholder="坚果云登录邮箱">
+              </label>
+              <label class="field">
+                <span>应用密码</span>
+                <input type="password" id="webdav-password" placeholder="已保存时留空保持不变">
+              </label>
+            </div>
+            <div class="cloud-actions-row" style="margin-top:12px">
+              <button type="button" class="btn-soft btn-sm" id="btn-webdav-save">保存配置</button>
+              <button type="button" class="btn-soft btn-sm" id="btn-webdav-test">测试连接</button>
+              <button type="button" class="btn-primary btn-sm" id="btn-webdav-backup">立即备份到 WebDAV</button>
+              <button type="button" class="btn-soft btn-sm" id="btn-webdav-list">云端备份列表</button>
+            </div>
+            <div class="form-err" id="webdav-msg"></div>
+            <div class="public-lib-list" id="webdav-file-list" style="margin-top:8px"></div>
+          </div>
+
+          <div class="setting-block">
+            <div class="block-head-row">
+              <div class="block-title">公共书签库一键导入（bookmark-library）</div>
+              <button type="button" class="btn-soft btn-sm" id="btn-load-public-libs">加载书签库清单</button>
+            </div>
+            <p class="block-hint">直接从开源公共书签库选取优质合集，支持预览勾选与自动去重导入。</p>
+            <div class="public-lib-list" id="public-lib-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <span class="foot-note" id="settings-dirty-note">修改会即时预览生效</span>
+        <div class="foot-spacer"></div>
+        <button type="button" class="btn-soft" data-close-modal="modal-settings">关闭</button>
+        <button type="button" class="btn-primary" id="btn-settings-save">保存到云端</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: GUEST BOOKMARK SUBMISSION ==================== -->
+  <div class="modal-mask" id="modal-submit" role="dialog" aria-modal="true" aria-labelledby="modal-submit-title">
+    <div class="modal-card glass-modal modal-sm">
+      <div class="modal-head">
+        <h3 id="modal-submit-title">投稿推荐书签</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-submit" aria-label="关闭">×</button>
+      </div>
+      <form class="modal-body" id="form-submit">
+        <p class="modal-desc">提交的书签将进入管理员审核队列，审核通过后展示在公开导航页。</p>
+        <label class="field">
+          <span>网址 URL *</span>
+          <input type="text" id="submit-url" placeholder="https://example.com" required>
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>站点名称</span>
+            <input type="text" id="submit-name" placeholder="留空自动识别域名">
+          </label>
+          <div class="field">
+            <span>推荐分组</span>
+            <select id="submit-group"></select>
+          </div>
+        </div>
+        <label class="field">
+          <span>一句话简介（选填）</span>
+          <input type="text" id="submit-desc" placeholder="简述网站用途或亮点">
+        </label>
+        <label class="field">
+          <span>署名 / 备注（选填）</span>
+          <input type="text" id="submit-by" placeholder="您的昵称">
+        </label>
+        <div class="form-err" id="submit-err"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn-soft" data-close-modal="modal-submit">取消</button>
+          <button type="submit" class="btn-primary" id="btn-submit-send">提交审核</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: FORCE-DIRECTED RELATIONSHIP GRAPH ==================== -->
+  <div class="modal-mask" id="modal-graph" role="dialog" aria-modal="true" aria-labelledby="modal-graph-title">
+    <div class="modal-card glass-modal modal-xl">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <h3 id="modal-graph-title">书签关系图谱</h3>
+          <span class="modal-head-sub" id="graph-stats-counts">0 分类 · 0 书签</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-graph" aria-label="关闭">×</button>
+      </div>
+      <div class="graph-stage" id="graph-container">
+        <div class="graph-toolbar glass-pill">
+          <span class="graph-scope-badge" id="graph-stats-scope">全部图谱</span>
+          <button type="button" class="btn-soft btn-sm" id="graph-btn-up" hidden>上一级</button>
+          <button type="button" class="btn-soft btn-sm" id="graph-btn-back" hidden>完整图谱</button>
+          <button type="button" class="btn-soft btn-sm" id="graph-btn-zoom-in" title="放大">＋</button>
+          <button type="button" class="btn-soft btn-sm" id="graph-btn-zoom-out" title="缩小">－</button>
+          <button type="button" class="btn-soft btn-sm" id="graph-btn-fit">适应</button>
+          <button type="button" class="btn-soft btn-sm" id="graph-btn-fullscreen">全屏</button>
+        </div>
+        <canvas id="graph-canvas"></canvas>
+        <div class="graph-tooltip glass-pill" id="graph-tooltip" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: IMPORT PREVIEW ==================== -->
+  <div class="modal-mask" id="modal-import-preview" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal-card glass-modal modal-lg">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <h3 id="modal-import-title">导入书签预览</h3>
+          <span class="modal-head-sub" id="import-preview-summary">勾选要导入的书签（自动跳过重复网址）</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-import-preview" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-grid" style="margin-bottom:12px">
+          <div class="field">
+            <span>导入目标分组</span>
+            <select id="import-target-group"></select>
+          </div>
+          <div class="field" style="justify-content:end">
+            <div class="cloud-actions-row" style="margin-top:0">
+              <button type="button" class="btn-soft btn-sm" id="btn-import-select-all">全选</button>
+              <button type="button" class="btn-soft btn-sm" id="btn-import-select-none">全不选</button>
+            </div>
+          </div>
+        </div>
+        <div class="import-preview-list" id="import-preview-list"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="foot-note" id="import-selected-count">已选 0 条</span>
+        <div class="foot-spacer"></div>
+        <button type="button" class="btn-soft" data-close-modal="modal-import-preview">取消</button>
+        <button type="button" class="btn-primary" id="btn-import-confirm">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LiquidGlass Context Menu -->
+  <div class="ctx-menu" id="ctx-menu" role="menu" hidden></div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
